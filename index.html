@@ -2,18 +2,92 @@
 <html lang="en">
     <meta charset="utf-8">
     <title>Countertop sketch</title>
+    <link rel="stylesheet" href="styles.css">
+    <div class="dimension-controls">
+        <fieldset>
+            <legend>Countertop (mm)</legend>
+            <label>
+                Width
+                <input id="countertopWidthInput" type="number" value="1200">
+            </label>
+            <label>
+                Depth
+                <input id="countertopDepthInput" type="number" value="600">
+            </label>
+        </fieldset>
 
-    <label for="openingWidthInput">Opening width (mm) </label>
-    <input id="openingWidthInput" type="number" value="400">
-    <label for="openingDepthInput">Opening depth (mm) </label>
-    <input id="openingDepthInput" type="number" value="300">
-    <label for="countertopWidthInput">Countertop width (mm) </label>
-    <input id="countertopWidthInput" type="number" value="1200">
-    <label for="countertopDepthInput">Countertop depth (mm) </label>
-    <input id="countertopDepthInput" type="number" value="600">
+        <fieldset>
+            <legend>Basin opening (mm)</legend>
+            <label>
+                Width
+                <input id="openingWidthInput" type="number" value="400">
+            </label>
+            <label>
+                Depth
+                <input id="openingDepthInput" type="number" value="300">
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Tap hole (mm)</legend>
+            <label>
+                Diameter
+                <input id="tapHoleDiameterInput" type="number" value="30">
+            </label>
+            <label>
+                Center from left
+                <input id="tapHoleFromLeftInput" type="number" value="600">
+            </label>
+            <label>
+                Center from front
+                <input id="tapHoleFromFrontInput" type="number" value="100">
+            </label>
+        </fieldset>
+    </div>
     <p id="openingError" aria-live="polite"></p>
-    <canvas id="sketch" width="602" height="302"></canvas>
-
+    <figure class="countertop-sketch">
+        <figcaption>Front edge</figcaption>
+        <canvas id="sketch" width="602" height="302"></canvas>
+    </figure>
+    <label>
+        Positon
+        <select id="openingPositionMode">
+            <option value="centered">Centered</option>
+            <option value="custom">Custom</option>
+        </select>
+    </label>
+    <label>
+        Custom position from left (mm)
+        <input id="openingFromLeftInput" type="number" value="100" disabled>
+    </label>
+    <table class="measurement-table">
+        <caption>Distances from countertop edges (mm)</caption>
+        <thead>
+            <tr>
+                <th scope="col"> Measured to</th>
+                <th scope="col"> From left </th>
+                <th scope="col"> From right </th>
+                <th scope="col"> From front </th>
+                <th scope="col"> From back </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Basin opening edge</th>
+                <td id="openingLeft">-</td>
+                <td id="openingRight">-</td>
+                <td id="openingFront">-</td>
+                <td id="openingBack">-</td>
+            </tr>
+            <tr>
+                <th scope="row">Tap hole center</th>
+                <td id="tapLeft">-</td>
+                <td id="tapRight">-</td>
+                <td id="tapFront">-</td>
+                <td id="tapBack">-</td>
+            </tr>
+        </tbody>
+    </table>
     <script>
         const sketch = document.querySelector("#sketch");
         const openingWidthInput = document.querySelector("#openingWidthInput");
@@ -22,19 +96,38 @@
         const countertopDepthInput = document.querySelector("#countertopDepthInput");
         const pen = sketch.getContext("2d");
         const millimetersPerPixel = 2;
+        const openingPositionMode = document.querySelector("#openingPositionMode");
+        const openingOffsetInput = document.querySelector("#openingFromLeftInput");
+
+        function getOffsetFromLeft(countertopWidth, openingWidth) {
+        if (openingPositionMode.value === "custom") {
+          return openingOffsetInput.valueAsNumber;
+      }
+
+      return (countertopWidth - openingWidth) / 2;
+    }
         
         
         function drawSketch() {
+            document.getElementById("openingError").textContent = "";
             sketch.width = (countertopWidthInput.valueAsNumber / millimetersPerPixel) + 2;
             sketch.height = (countertopDepthInput.valueAsNumber / millimetersPerPixel) + 2;
             const countertopWidth = countertopWidthInput.valueAsNumber;
             const countertopDepth = countertopDepthInput.valueAsNumber;
             const openingWidth = openingWidthInput.valueAsNumber;
             const openingDepth = openingDepthInput.valueAsNumber;
-            const offsetFromLeft = (countertopWidth - openingWidth) / 2;
+            openingOffsetInput.disabled = openingPositionMode.value !== "custom";
+            const offsetFromLeft = getOffsetFromLeft(countertopWidth, openingWidth);
             const offsetFromFront = (countertopDepth - openingDepth) / 2;
+            const offsetFromRight = countertopWidth - openingWidth - offsetFromLeft;
+            const offsetFromBack = countertopDepth - openingDepth - offsetFromFront;
             const openingX = offsetFromLeft / millimetersPerPixel;
             const openingY = offsetFromFront / millimetersPerPixel;
+            const tapHoleDiameter = document.getElementById("tapHoleDiameterInput").valueAsNumber;
+            const tapHoleFromLeft = document.getElementById("tapHoleFromLeftInput").valueAsNumber;
+            const tapHoleFromFront = document.getElementById("tapHoleFromFrontInput").valueAsNumber;
+            const tapHoleX = tapHoleFromLeft / millimetersPerPixel;
+            const tapHoleY = tapHoleFromFront / millimetersPerPixel;
             
             pen.translate(0.5,0.5);
             if(!(countertopWidth > 0 && countertopDepth > 0)) {
@@ -42,19 +135,54 @@
                 document.getElementById("openingError").textContent = "Enter a positive width and depth for the countertop.";
                 return;
             }
-                document.getElementById("openingError").textContent = "";
-                pen.strokeRect(0,0,countertopWidth / millimetersPerPixel,countertopDepth / millimetersPerPixel);
+            document.getElementById("openingError").textContent = "";
+            pen.strokeRect(0,0,countertopWidth / millimetersPerPixel,countertopDepth / millimetersPerPixel);
             if (openingWidth < countertopWidth && openingWidth > 0 && openingDepth < countertopDepth && openingDepth > 0) {
                 pen.strokeRect(openingX, openingY, openingWidth / millimetersPerPixel, openingDepth / millimetersPerPixel);
                 document.getElementById("openingError").textContent = "";
+                document.getElementById("openingLeft").textContent = offsetFromLeft;
+                document.getElementById("openingRight").textContent = offsetFromRight;
+                document.getElementById("openingFront").textContent = offsetFromFront;
+                document.getElementById("openingBack").textContent = offsetFromBack;
             } else {
                 document.getElementById("openingError").textContent = "Enter a positive width and depth for the opening. Both must be smaller than the corresponding countertop dimensions.";
+                document.getElementById("openingLeft").textContent = "-";
+                document.getElementById("openingRight").textContent = "-";
+                document.getElementById("openingFront").textContent = "-";
+                document.getElementById("openingBack").textContent = "-";
             }
+            const radiusMm = tapHoleDiameter / 2;
+
+            const tapHoleFits =
+                tapHoleFromLeft >= radiusMm &&
+                tapHoleFromLeft <= countertopWidth - radiusMm &&
+                tapHoleFromFront >= radiusMm &&
+                tapHoleFromFront <= countertopDepth - radiusMm;
+
+            if (tapHoleFits) {
+                pen.beginPath();
+                pen.arc(tapHoleX, tapHoleY, radiusMm / millimetersPerPixel, 0, 2 * Math.PI);
+                pen.stroke();
+                document.getElementById("openingError").textContent = "";
+                document.getElementById("tapLeft").textContent = tapHoleFromLeft;
+                document.getElementById("tapRight").textContent = countertopWidth - tapHoleFromLeft;
+                document.getElementById("tapFront").textContent = tapHoleFromFront;
+                document.getElementById("tapBack").textContent = countertopDepth - tapHoleFromFront;
+            } else {
+                document.getElementById("openingError").textContent =
+                "The entire tap hole must fit within the countertop.";
+            }
+
         }
         openingWidthInput.addEventListener("input",drawSketch); 
         openingDepthInput.addEventListener("input",drawSketch);
         countertopWidthInput.addEventListener("input",drawSketch);
         countertopDepthInput.addEventListener("input",drawSketch);
+        tapHoleFromFrontInput.addEventListener("input",drawSketch);
+        tapHoleFromLeftInput.addEventListener("input",drawSketch);
+        openingPositionMode.addEventListener("change", drawSketch);
+        openingOffsetInput.addEventListener("input", drawSketch);
+
         drawSketch();
     </script>
 </html>
