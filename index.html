@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+    <meta charset="utf-8">
+    <title>Countertop sketch</title>
+
+    <label for="openingWidthInput">Opening width (mm) </label>
+    <input id="openingWidthInput" type="number" value="400">
+    <label for="openingDepthInput">Opening depth (mm) </label>
+    <input id="openingDepthInput" type="number" value="300">
+    <label for="countertopWidthInput">Countertop width (mm) </label>
+    <input id="countertopWidthInput" type="number" value="1200">
+    <label for="countertopDepthInput">Countertop depth (mm) </label>
+    <input id="countertopDepthInput" type="number" value="600">
+    <p id="openingError" aria-live="polite"></p>
+    <canvas id="sketch" width="602" height="302"></canvas>
+
+    <script>
+        const sketch = document.querySelector("#sketch");
+        const openingWidthInput = document.querySelector("#openingWidthInput");
+        const openingDepthInput = document.querySelector("#openingDepthInput");
+        const countertopWidthInput = document.querySelector("#countertopWidthInput");
+        const countertopDepthInput = document.querySelector("#countertopDepthInput");
+        const pen = sketch.getContext("2d");
+        const millimetersPerPixel = 2;
+        
+        
+        function drawSketch() {
+            sketch.width = (countertopWidthInput.valueAsNumber / millimetersPerPixel) + 2;
+            sketch.height = (countertopDepthInput.valueAsNumber / millimetersPerPixel) + 2;
+            const countertopWidth = countertopWidthInput.valueAsNumber;
+            const countertopDepth = countertopDepthInput.valueAsNumber;
+            const openingWidth = openingWidthInput.valueAsNumber;
+            const openingDepth = openingDepthInput.valueAsNumber;
+            const offsetFromLeft = (countertopWidth - openingWidth) / 2;
+            const offsetFromFront = (countertopDepth - openingDepth) / 2;
+            const openingX = offsetFromLeft / millimetersPerPixel;
+            const openingY = offsetFromFront / millimetersPerPixel;
+            
+            pen.translate(0.5,0.5);
+            if(!(countertopWidth > 0 && countertopDepth > 0)) {
+                pen.clearRect(0,0,sketch.width,sketch.height);
+                document.getElementById("openingError").textContent = "Enter a positive width and depth for the countertop.";
+                return;
+            }
+                document.getElementById("openingError").textContent = "";
+                pen.strokeRect(0,0,countertopWidth / millimetersPerPixel,countertopDepth / millimetersPerPixel);
+            if (openingWidth < countertopWidth && openingWidth > 0 && openingDepth < countertopDepth && openingDepth > 0) {
+                pen.strokeRect(openingX, openingY, openingWidth / millimetersPerPixel, openingDepth / millimetersPerPixel);
+                document.getElementById("openingError").textContent = "";
+            } else {
+                document.getElementById("openingError").textContent = "Enter a positive width and depth for the opening. Both must be smaller than the corresponding countertop dimensions.";
+            }
+        }
+        openingWidthInput.addEventListener("input",drawSketch); 
+        openingDepthInput.addEventListener("input",drawSketch);
+        countertopWidthInput.addEventListener("input",drawSketch);
+        countertopDepthInput.addEventListener("input",drawSketch);
+        drawSketch();
+    </script>
+</html>
