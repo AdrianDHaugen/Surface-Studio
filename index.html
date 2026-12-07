@@ -3,6 +3,7 @@
     <meta charset="utf-8">
     <title>Countertop sketch</title>
     <link rel="stylesheet" href="styles.css">
+    <button type="button" id="example1200Button">1200 mm example</button>
     <div class="dimension-controls">
         <fieldset>
             <legend>Countertop (mm)</legend>
@@ -25,6 +26,10 @@
             <label>
                 Depth
                 <input id="openingDepthInput" type="number" value="300">
+            </label>
+            <label>
+                Distance from front (mm)
+                 <input id="openingFromFrontInput" type="number" placeholder="Centered">
             </label>
         </fieldset>
 
@@ -50,7 +55,7 @@
         <canvas id="sketch" width="602" height="302"></canvas>
     </figure>
     <label>
-        Positon
+        Position
         <select id="openingPositionMode">
             <option value="centered">Centered</option>
             <option value="custom">Custom</option>
@@ -98,6 +103,9 @@
         const millimetersPerPixel = 2;
         const openingPositionMode = document.querySelector("#openingPositionMode");
         const openingOffsetInput = document.querySelector("#openingFromLeftInput");
+        const example1200Button = document.querySelector("#example1200Button");
+        example1200Button.addEventListener("click", () => applyPreset(example1200));
+        const openingFromFrontInput = document.querySelector("#openingFromFrontInput");
 
         function getOffsetFromLeft(countertopWidth, openingWidth) {
         if (openingPositionMode.value === "custom") {
@@ -118,7 +126,7 @@
             const openingDepth = openingDepthInput.valueAsNumber;
             openingOffsetInput.disabled = openingPositionMode.value !== "custom";
             const offsetFromLeft = getOffsetFromLeft(countertopWidth, openingWidth);
-            const offsetFromFront = (countertopDepth - openingDepth) / 2;
+            const offsetFromFront = getOffsetFromFront(countertopDepth, openingDepth);            
             const offsetFromRight = countertopWidth - openingWidth - offsetFromLeft;
             const offsetFromBack = countertopDepth - openingDepth - offsetFromFront;
             const openingX = offsetFromLeft / millimetersPerPixel;
@@ -137,7 +145,7 @@
             }
             document.getElementById("openingError").textContent = "";
             pen.strokeRect(0,0,countertopWidth / millimetersPerPixel,countertopDepth / millimetersPerPixel);
-            if (openingWidth < countertopWidth && openingWidth > 0 && openingDepth < countertopDepth && openingDepth > 0) {
+            if (openingWidth < countertopWidth && openingWidth > 0 && openingDepth < countertopDepth && openingDepth > 0 && offsetFromLeft > 0 && offsetFromFront > 0) {
                 pen.strokeRect(openingX, openingY, openingWidth / millimetersPerPixel, openingDepth / millimetersPerPixel);
                 document.getElementById("openingError").textContent = "";
                 document.getElementById("openingLeft").textContent = offsetFromLeft;
@@ -178,6 +186,38 @@
             }
 
         }
+
+        const example1200 = {
+            countertopWidth:1200,
+            countertopDepth:500,
+            openingWidth:580,
+            openingDepth:280,
+            tapHoleDiameter: 30,
+            tapHoleFromLeft: 600,
+            tapHoleFromFront: 80
+        }
+
+        function applyPreset(preset) {
+            countertopWidthInput.value = preset.countertopWidth;
+            countertopDepthInput.value = preset.countertopDepth;
+            openingWidthInput.value = preset.openingWidth;
+            openingDepthInput.value = preset.openingDepth;
+            document.getElementById("tapHoleDiameterInput").value = preset.tapHoleDiameter;
+            document.getElementById("tapHoleFromLeftInput").value = preset.tapHoleFromLeft;
+            document.getElementById("tapHoleFromFrontInput").value = preset.tapHoleFromFront;
+            openingPositionMode.value = "centered";
+            openingFromFrontInput.value = "";   
+            drawSketch();
+        }
+
+        function getOffsetFromFront(countertopDepth, openingDepth) {
+            if(openingFromFrontInput.value === "") {
+                return (countertopDepth - openingDepth) / 2;
+            } else {
+                return openingFromFrontInput.valueAsNumber;
+            }
+        }
+
         openingWidthInput.addEventListener("input",drawSketch); 
         openingDepthInput.addEventListener("input",drawSketch);
         countertopWidthInput.addEventListener("input",drawSketch);
@@ -186,7 +226,7 @@
         tapHoleFromLeftInput.addEventListener("input",drawSketch);
         openingPositionMode.addEventListener("change", drawSketch);
         openingOffsetInput.addEventListener("input", drawSketch);
-
+        openingFromFrontInput.addEventListener("input", drawSketch);
         drawSketch();
     </script>
 </html>
