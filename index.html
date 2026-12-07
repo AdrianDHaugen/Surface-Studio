@@ -1,98 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-    <meta charset="utf-8">
-    <title>Countertop sketch</title>
-    <link rel="stylesheet" href="styles.css">
-    <button type="button" id="example1200Button">1200 mm example</button>
-    <div class="dimension-controls">
-        <fieldset>
-            <legend>Countertop (mm)</legend>
-            <label>
-                Width
-                <input id="countertopWidthInput" type="number" value="1200">
-            </label>
-            <label>
-                Depth
-                <input id="countertopDepthInput" type="number" value="600">
-            </label>
-        </fieldset>
+  <meta charset="utf-8" />
+  <title>Countertop sketch</title>
+  <link rel="stylesheet" href="styles.css" />
+  <button type="button" id="example1200Button">1200 mm example</button>
+  <div class="dimension-controls">
+    <fieldset>
+      <legend>Countertop (mm)</legend>
+      <label>
+        Width
+        <input id="countertopWidthInput" type="number" value="1200" />
+      </label>
+      <label>
+        Depth
+        <input id="countertopDepthInput" type="number" value="600" />
+      </label>
+      <label>
+        Outer height
+        <input id="outerHeightInput" type="number" value="150" />
+      </label>
+    </fieldset>
 
-        <fieldset>
-            <legend>Basin opening (mm)</legend>
-            <label>
-                Width
-                <input id="openingWidthInput" type="number" value="400">
-            </label>
-            <label>
-                Depth
-                <input id="openingDepthInput" type="number" value="300">
-            </label>
-            <label>
-                Distance from front (mm)
-                 <input id="openingFromFrontInput" type="number" placeholder="Centered">
-            </label>
-        </fieldset>
+    <fieldset>
+      <legend>Basin opening (mm)</legend>
+      <label>
+        Width
+        <input id="openingWidthInput" type="number" value="400" />
+      </label>
+      <label>
+        Depth
+        <input id="openingDepthInput" type="number" value="300" />
+      </label>
+      <label>
+        Distance from front (mm)
+        <input
+          id="openingFromFrontInput"
+          type="number"
+          placeholder="Centered"
+        />
+      </label>
+    </fieldset>
 
-        <fieldset>
-            <legend>Tap hole (mm)</legend>
-            <label>
-                Diameter
-                <input id="tapHoleDiameterInput" type="number" value="30">
-            </label>
-            <label>
-                Center from left
-                <input id="tapHoleFromLeftInput" type="number" value="600">
-            </label>
-            <label>
-                Center from front
-                <input id="tapHoleFromFrontInput" type="number" value="100">
-            </label>
-        </fieldset>
-    </div>
-    <p id="openingError" aria-live="polite"></p>
-    <figure class="countertop-sketch">
-        <figcaption>Front edge</figcaption>
-        <canvas id="sketch" width="602" height="302"></canvas>
-    </figure>
-    <canvas id="frontSketch" width="602" height="77"></canvas>
-    <label>
-        Position
-        <select id="openingPositionMode">
-            <option value="centered">Centered</option>
-            <option value="custom">Custom</option>
-        </select>
-    </label>
-    <label>
-        Custom position from left (mm)
-        <input id="openingFromLeftInput" type="number" value="100" disabled>
-    </label>
-    <table class="measurement-table">
-        <caption>Distances from countertop edges (mm)</caption>
-        <thead>
-            <tr>
-                <th scope="col"> Measured to</th>
-                <th scope="col"> From left </th>
-                <th scope="col"> From right </th>
-                <th scope="col"> From front </th>
-                <th scope="col"> From back </th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <th scope="row">Basin opening edge</th>
-                <td id="openingLeft">-</td>
-                <td id="openingRight">-</td>
-                <td id="openingFront">-</td>
-                <td id="openingBack">-</td>
-            </tr>
-            <tr>
-                <th scope="row">Tap hole center</th>
-                <td id="tapLeft">-</td>
-                <td id="tapRight">-</td>
-                <td id="tapFront">-</td>
-                <td id="tapBack">-</td>
-            </tr>
-        </tbody>
-    </table>
-    <script src="app.js"></script>
+    <fieldset>
+      <legend>Tap hole (mm)</legend>
+      <label>
+        Diameter
+        <input id="tapHoleDiameterInput" type="number" value="30" />
+      </label>
+      <label>
+        Center from left
+        <input id="tapHoleFromLeftInput" type="number" value="600" />
+      </label>
+      <label>
+        Center from front
+        <input id="tapHoleFromFrontInput" type="number" value="100" />
+      </label>
+    </fieldset>
+  </div>
+  <p id="openingError" aria-live="polite"></p>
+  <figure class="countertop-sketch">
+    <figcaption>Front edge</figcaption>
+    <canvas id="sketch" width="602" height="302"></canvas>
+  </figure>
+  <canvas id="frontSketch" width="602" height="77"></canvas>
+  <figure class="countertop-sketch">
+    <figcaption>Angled view</figcaption>
+    <canvas id="angledSketch"></canvas>
+</figure>
+  <label>
+    Position
+    <select id="openingPositionMode">
+      <option value="centered">Centered</option>
+      <option value="custom">Custom</option>
+    </select>
+  </label>
+  <label>
+    Custom position from left (mm)
+    <input id="openingFromLeftInput" type="number" value="100" disabled />
+  </label>
+  <table class="measurement-table">
+    <caption>
+      Distances from countertop edges (mm)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Measured to</th>
+        <th scope="col">From left</th>
+        <th scope="col">From right</th>
+        <th scope="col">From front</th>
+        <th scope="col">From back</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Basin opening edge</th>
+        <td id="openingLeft">-</td>
+        <td id="openingRight">-</td>
+        <td id="openingFront">-</td>
+        <td id="openingBack">-</td>
+      </tr>
+      <tr>
+        <th scope="row">Tap hole center</th>
+        <td id="tapLeft">-</td>
+        <td id="tapRight">-</td>
+        <td id="tapFront">-</td>
+        <td id="tapBack">-</td>
+      </tr>
+    </tbody>
+  </table>
+  <script src="app.js"></script>
 </html>

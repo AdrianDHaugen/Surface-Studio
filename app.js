@@ -6,12 +6,15 @@ const countertopDepthInput = document.querySelector("#countertopDepthInput");
 const pen = sketch.getContext("2d");
 const frontSketch = document.querySelector("#frontSketch");
 const frontPen = frontSketch.getContext("2d");
+const angledSketch = document.querySelector("#angledSketch");
+const angledPen = angledSketch.getContext("2d");
 const millimetersPerPixel = 2;
 const openingPositionMode = document.querySelector("#openingPositionMode");
 const openingOffsetInput = document.querySelector("#openingFromLeftInput");
 const example1200Button = document.querySelector("#example1200Button");
 example1200Button.addEventListener("click", () => applyPreset(example1200));
 const openingFromFrontInput = document.querySelector("#openingFromFrontInput");
+const outerHeightInput = document.querySelector("#outerHeightInput");
 function getOffsetFromLeft(countertopWidth, openingWidth) {
   if (openingPositionMode.value === "custom") {
     return openingOffsetInput.valueAsNumber;
@@ -45,6 +48,7 @@ function drawSketch() {
   ).valueAsNumber;
   const tapHoleX = tapHoleFromLeft / millimetersPerPixel;
   const tapHoleY = tapHoleFromFront / millimetersPerPixel;
+  const outerHeight = document.getElementById("outerHeightInput").valueAsNumber;
 
   pen.translate(0.5, 0.5);
   if (!(countertopWidth > 0 && countertopDepth > 0)) {
@@ -122,7 +126,19 @@ function drawSketch() {
       "The entire tap hole must fit within the countertop.";
   }
 
-  drawFrontView(countertopWidth, example1200.outerHeight);
+  drawFrontView(countertopWidth, outerHeight);
+  drawDepthEdge(
+    countertopWidth,
+    countertopDepth,
+    outerHeight,
+    offsetFromLeft,
+    offsetFromFront,
+    openingWidth,
+    openingDepth,
+    tapHoleFromLeft,
+    tapHoleFromFront,
+    tapHoleDiameter,
+  );
 }
 const example1200 = {
   countertopWidth: 1200,
@@ -132,7 +148,7 @@ const example1200 = {
   tapHoleDiameter: 30,
   tapHoleFromLeft: 600,
   tapHoleFromFront: 80,
-  outerHeight: 150
+  outerHeight: 150,
 };
 function applyPreset(preset) {
   countertopWidthInput.value = preset.countertopWidth;
@@ -147,6 +163,7 @@ function applyPreset(preset) {
     preset.tapHoleFromFront;
   openingPositionMode.value = "centered";
   openingFromFrontInput.value = "";
+  outerHeightInput.value = preset.outerHeight;
   drawSketch();
 }
 function getOffsetFromFront(countertopDepth, openingDepth) {
@@ -158,14 +175,122 @@ function getOffsetFromFront(countertopDepth, openingDepth) {
 }
 
 function drawFrontView(countertopWidth, outerHeight) {
-    const widthPx = countertopWidth / millimetersPerPixel;
-    const heightPx = outerHeight / millimetersPerPixel;
+  const widthPx = countertopWidth / millimetersPerPixel;
+  const heightPx = outerHeight / millimetersPerPixel;
 
-    frontSketch.width = Math.ceil(widthPx) + 2;
-    frontSketch.height = Math.ceil(heightPx) + 2;
+  frontSketch.width = Math.ceil(widthPx) + 2;
+  frontSketch.height = Math.ceil(heightPx) + 2;
 
-    frontPen.translate(0.5, 0.5);
-    frontPen.strokeRect(0, 0, widthPx, heightPx);
+  frontPen.translate(0.5, 0.5);
+  frontPen.strokeRect(0, 0, widthPx, heightPx);
+}
+
+function drawDepthEdge(
+  widthMm,
+  depthMm,
+  outerHeight,
+  offsetFromLeft,
+  offsetFromFront,
+  openingWidthMm,
+  openingDepthMm,
+  tapHoleFromLeft,
+  tapHoleFromFront,
+  tapHoleDiameter,
+) {
+  const depthPx = depthMm / millimetersPerPixel;
+  const shiftDepth = depthPx * 0.5;
+  const widthPx = widthMm / millimetersPerPixel;
+  const heightPx = outerHeight / millimetersPerPixel;
+  const leftPx = offsetFromLeft / millimetersPerPixel;
+  const frontShift = (offsetFromFront / millimetersPerPixel) * 0.5;
+  const openingWidthPx = openingWidthMm / millimetersPerPixel;
+  const openingDepthPx = openingDepthMm / millimetersPerPixel;
+  const openingDepthShift = openingDepthPx * 0.5;
+  const tapHoleRadiusPx = tapHoleDiameter / 2 / millimetersPerPixel;
+  const tapShift = (tapHoleFromFront / millimetersPerPixel) * 0.5;
+  angledSketch.height = Math.ceil(shiftDepth + heightPx) + 20;
+  angledSketch.width = Math.ceil(widthPx + shiftDepth) + 20;
+
+  const frontX = 10;
+  const frontY = shiftDepth + 10;
+  const openingFrontLeftX = frontX + leftPx + frontShift;
+  const openingFrontLeftY = frontY - frontShift;
+  const tapCenterX = frontX + tapHoleFromLeft / millimetersPerPixel + tapShift;
+  const tapCenterY = frontY - tapShift;
+  const backLeftX = openingFrontLeftX + openingDepthShift;
+  const backLeftY = openingFrontLeftY - openingDepthShift;
+  const basinDepth = 80;
+  const basinDepthPx = basinDepth / millimetersPerPixel;
+
+  angledPen.beginPath();
+  angledPen.moveTo(frontX, frontY);
+  angledPen.lineTo(frontX + widthPx, frontY);
+
+  angledPen.moveTo(frontX, frontY);
+  angledPen.lineTo(frontX + shiftDepth, frontY - shiftDepth);
+  angledPen.lineTo(frontX + shiftDepth + widthPx, frontY - shiftDepth);
+  angledPen.lineTo(frontX + widthPx, frontY);
+  angledPen.lineTo(frontX + widthPx, frontY + heightPx);
+  angledPen.lineTo(frontX, frontY + heightPx);
+  angledPen.lineTo(frontX, frontY);
+
+  angledPen.moveTo(frontX + widthPx, frontY + heightPx);
+  angledPen.lineTo(
+    frontX + widthPx + shiftDepth,
+    frontY + heightPx - shiftDepth,
+  );
+  angledPen.lineTo(frontX + widthPx + shiftDepth, frontY - shiftDepth);
+  angledPen.stroke();
+  angledPen.beginPath();
+  angledPen.moveTo(openingFrontLeftX, openingFrontLeftY);
+  angledPen.lineTo(openingFrontLeftX + openingWidthPx, openingFrontLeftY);
+  angledPen.lineTo(
+    openingFrontLeftX + openingWidthPx + openingDepthShift,
+    openingFrontLeftY - openingDepthShift,
+  );
+  angledPen.lineTo(
+    openingFrontLeftX + openingDepthShift,
+    openingFrontLeftY - openingDepthShift,
+  );
+  angledPen.lineTo(openingFrontLeftX, openingFrontLeftY);
+  angledPen.stroke();
+  angledPen.save();
+  angledPen.translate(tapCenterX, tapCenterY);
+  angledPen.transform(1, 0, 0.5, -0.5, 0, 0);
+
+  angledPen.beginPath();
+  angledPen.arc(0, 0, tapHoleRadiusPx, 0, 2 * Math.PI);
+
+  angledPen.restore();
+  angledPen.stroke();
+
+  angledPen.beginPath();
+  angledPen.moveTo(backLeftX, backLeftY);
+  angledPen.lineTo(backLeftX, backLeftY + basinDepthPx);
+  angledPen.lineTo(backLeftX + openingWidthPx, backLeftY + basinDepthPx);
+  angledPen.lineTo(backLeftX + openingWidthPx, backLeftY);
+  // Finish the basin opening outline
+  angledPen.closePath();
+  angledPen.stroke();
+  angledPen.save();
+  angledPen.clip();
+
+  // Draw the inner edges while the clip is active
+  angledPen.beginPath();
+  angledPen.moveTo(backLeftX, backLeftY);
+  angledPen.lineTo(backLeftX, backLeftY + basinDepthPx);
+  angledPen.lineTo(backLeftX + openingWidthPx, backLeftY + basinDepthPx);
+  angledPen.stroke();
+  angledPen.restore();
+
+  // Draw the tap hole after removing the clip
+  angledPen.save();
+  angledPen.translate(tapCenterX, tapCenterY);
+  angledPen.transform(1, 0, 0.5, -0.5, 0, 0);
+  angledPen.beginPath();
+  angledPen.arc(0, 0, tapHoleRadiusPx, 0, 2 * Math.PI);
+  angledPen.restore();
+  angledPen.stroke();
 }
 
 openingWidthInput.addEventListener("input", drawSketch);
@@ -177,4 +302,5 @@ tapHoleFromLeftInput.addEventListener("input", drawSketch);
 openingPositionMode.addEventListener("change", drawSketch);
 openingOffsetInput.addEventListener("input", drawSketch);
 openingFromFrontInput.addEventListener("input", drawSketch);
+outerHeightInput.addEventListener("input", drawSketch);
 drawSketch();
