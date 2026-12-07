@@ -4,6 +4,8 @@ const openingDepthInput = document.querySelector("#openingDepthInput");
 const countertopWidthInput = document.querySelector("#countertopWidthInput");
 const countertopDepthInput = document.querySelector("#countertopDepthInput");
 const pen = sketch.getContext("2d");
+const frontSketch = document.querySelector("#frontSketch");
+const frontPen = frontSketch.getContext("2d");
 const millimetersPerPixel = 2;
 const openingPositionMode = document.querySelector("#openingPositionMode");
 const openingOffsetInput = document.querySelector("#openingFromLeftInput");
@@ -119,6 +121,8 @@ function drawSketch() {
     document.getElementById("openingError").textContent =
       "The entire tap hole must fit within the countertop.";
   }
+
+  drawFrontView(countertopWidth, example1200.outerHeight);
 }
 const example1200 = {
   countertopWidth: 1200,
@@ -128,6 +132,7 @@ const example1200 = {
   tapHoleDiameter: 30,
   tapHoleFromLeft: 600,
   tapHoleFromFront: 80,
+  outerHeight: 150
 };
 function applyPreset(preset) {
   countertopWidthInput.value = preset.countertopWidth;
@@ -151,6 +156,18 @@ function getOffsetFromFront(countertopDepth, openingDepth) {
     return openingFromFrontInput.valueAsNumber;
   }
 }
+
+function drawFrontView(countertopWidth, outerHeight) {
+    const widthPx = countertopWidth / millimetersPerPixel;
+    const heightPx = outerHeight / millimetersPerPixel;
+
+    frontSketch.width = Math.ceil(widthPx) + 2;
+    frontSketch.height = Math.ceil(heightPx) + 2;
+
+    frontPen.translate(0.5, 0.5);
+    frontPen.strokeRect(0, 0, widthPx, heightPx);
+}
+
 openingWidthInput.addEventListener("input", drawSketch);
 openingDepthInput.addEventListener("input", drawSketch);
 countertopWidthInput.addEventListener("input", drawSketch);
