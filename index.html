@@ -152,12 +152,16 @@
                 document.getElementById("openingBack").textContent = "-";
             }
             const radiusMm = tapHoleDiameter / 2;
+            const nearestX = Math.max(offsetFromLeft, Math.min(tapHoleFromLeft, offsetFromLeft + openingWidth));
+            const nearestY = Math.max(offsetFromFront, Math.min(tapHoleFromFront, offsetFromFront + openingDepth));
+            const distanceToOpening = Math.hypot(tapHoleFromLeft - nearestX, tapHoleFromFront - nearestY);  
 
             const tapHoleFits =
                 tapHoleFromLeft >= radiusMm &&
                 tapHoleFromLeft <= countertopWidth - radiusMm &&
                 tapHoleFromFront >= radiusMm &&
-                tapHoleFromFront <= countertopDepth - radiusMm;
+                tapHoleFromFront <= countertopDepth - radiusMm &&
+                distanceToOpening > radiusMm;
 
             if (tapHoleFits) {
                 pen.beginPath();
