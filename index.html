@@ -39,6 +39,10 @@
           placeholder="Centered"
         />
       </label>
+      <label>
+        Inner basin depth (mm)
+        <input id="basinDepthInput" type="number" value="80" />
+      </label>
     </fieldset>
 
     <fieldset>
@@ -58,6 +62,10 @@
     </fieldset>
   </div>
   <p id="openingError" aria-live="polite"></p>
+  <label>
+    Tile image
+    <input id="tileImageInput" type="file" accept="image/*">
+</label>
   <figure class="countertop-sketch">
     <figcaption>Front edge</figcaption>
     <canvas id="sketch" width="602" height="302"></canvas>
@@ -66,7 +74,7 @@
   <figure class="countertop-sketch">
     <figcaption>Angled view</figcaption>
     <canvas id="angledSketch"></canvas>
-</figure>
+  </figure>
   <label>
     Position
     <select id="openingPositionMode">

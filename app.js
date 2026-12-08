@@ -15,6 +15,7 @@ const example1200Button = document.querySelector("#example1200Button");
 example1200Button.addEventListener("click", () => applyPreset(example1200));
 const openingFromFrontInput = document.querySelector("#openingFromFrontInput");
 const outerHeightInput = document.querySelector("#outerHeightInput");
+const basinDepthInput = document.querySelector("#basinDepthInput");
 function getOffsetFromLeft(countertopWidth, openingWidth) {
   if (openingPositionMode.value === "custom") {
     return openingOffsetInput.valueAsNumber;
@@ -49,6 +50,7 @@ function drawSketch() {
   const tapHoleX = tapHoleFromLeft / millimetersPerPixel;
   const tapHoleY = tapHoleFromFront / millimetersPerPixel;
   const outerHeight = document.getElementById("outerHeightInput").valueAsNumber;
+  const basinDepth = document.getElementById("basinDepthInput").valueAsNumber;
 
   pen.translate(0.5, 0.5);
   if (!(countertopWidth > 0 && countertopDepth > 0)) {
@@ -138,6 +140,7 @@ function drawSketch() {
     tapHoleFromLeft,
     tapHoleFromFront,
     tapHoleDiameter,
+    basinDepth
   );
 }
 const example1200 = {
@@ -149,6 +152,7 @@ const example1200 = {
   tapHoleFromLeft: 600,
   tapHoleFromFront: 80,
   outerHeight: 150,
+  basinDepth: 100,
 };
 function applyPreset(preset) {
   countertopWidthInput.value = preset.countertopWidth;
@@ -164,6 +168,7 @@ function applyPreset(preset) {
   openingPositionMode.value = "centered";
   openingFromFrontInput.value = "";
   outerHeightInput.value = preset.outerHeight;
+  basinDepthInput.value = preset.basinDepth
   drawSketch();
 }
 function getOffsetFromFront(countertopDepth, openingDepth) {
@@ -196,6 +201,7 @@ function drawDepthEdge(
   tapHoleFromLeft,
   tapHoleFromFront,
   tapHoleDiameter,
+  basinDepth
 ) {
   const depthPx = depthMm / millimetersPerPixel;
   const shiftDepth = depthPx * 0.5;
@@ -219,7 +225,6 @@ function drawDepthEdge(
   const tapCenterY = frontY - tapShift;
   const backLeftX = openingFrontLeftX + openingDepthShift;
   const backLeftY = openingFrontLeftY - openingDepthShift;
-  const basinDepth = 80;
   const basinDepthPx = basinDepth / millimetersPerPixel;
 
   angledPen.beginPath();
@@ -254,36 +259,31 @@ function drawDepthEdge(
   );
   angledPen.lineTo(openingFrontLeftX, openingFrontLeftY);
   angledPen.stroke();
-  angledPen.save();
-  angledPen.translate(tapCenterX, tapCenterY);
-  angledPen.transform(1, 0, 0.5, -0.5, 0, 0);
 
+  // Draw the basin opening
   angledPen.beginPath();
-  angledPen.arc(0, 0, tapHoleRadiusPx, 0, 2 * Math.PI);
-
-  angledPen.restore();
-  angledPen.stroke();
-
-  angledPen.beginPath();
-  angledPen.moveTo(backLeftX, backLeftY);
-  angledPen.lineTo(backLeftX, backLeftY + basinDepthPx);
-  angledPen.lineTo(backLeftX + openingWidthPx, backLeftY + basinDepthPx);
+  angledPen.moveTo(openingFrontLeftX, openingFrontLeftY);
+  angledPen.lineTo(openingFrontLeftX + openingWidthPx, openingFrontLeftY);
   angledPen.lineTo(backLeftX + openingWidthPx, backLeftY);
-  // Finish the basin opening outline
+  angledPen.lineTo(backLeftX, backLeftY);
   angledPen.closePath();
   angledPen.stroke();
+
+  // Clip the inner edges to the opening
   angledPen.save();
   angledPen.clip();
 
-  // Draw the inner edges while the clip is active
   angledPen.beginPath();
   angledPen.moveTo(backLeftX, backLeftY);
   angledPen.lineTo(backLeftX, backLeftY + basinDepthPx);
   angledPen.lineTo(backLeftX + openingWidthPx, backLeftY + basinDepthPx);
+  angledPen.moveTo(backLeftX, backLeftY + basinDepthPx);
+  angledPen.lineTo(openingFrontLeftX, openingFrontLeftY + basinDepthPx);
   angledPen.stroke();
+
   angledPen.restore();
 
-  // Draw the tap hole after removing the clip
+  // Draw the tap hole
   angledPen.save();
   angledPen.translate(tapCenterX, tapCenterY);
   angledPen.transform(1, 0, 0.5, -0.5, 0, 0);
@@ -303,4 +303,5 @@ openingPositionMode.addEventListener("change", drawSketch);
 openingOffsetInput.addEventListener("input", drawSketch);
 openingFromFrontInput.addEventListener("input", drawSketch);
 outerHeightInput.addEventListener("input", drawSketch);
+basinDepthInput.addEventListener("input", drawSketch);
 drawSketch();
