@@ -1,3 +1,4 @@
+import { updateCountertopSize, setTileImage } from "./viewer3d.js";
 const sketch = document.querySelector("#sketch");
 const openingWidthInput = document.querySelector("#openingWidthInput");
 const openingDepthInput = document.querySelector("#openingDepthInput");
@@ -51,6 +52,59 @@ function drawSketch() {
   const tapHoleY = tapHoleFromFront / millimetersPerPixel;
   const outerHeight = document.getElementById("outerHeightInput").valueAsNumber;
   const basinDepth = document.getElementById("basinDepthInput").valueAsNumber;
+  const radiusMm = tapHoleDiameter / 2;
+
+  const nearestX = Math.max(
+    offsetFromLeft,
+    Math.min(tapHoleFromLeft, offsetFromLeft + openingWidth),
+  );
+  const nearestY = Math.max(
+    offsetFromFront,
+    Math.min(tapHoleFromFront, offsetFromFront + openingDepth),
+  );
+
+  const distanceToOpening = Math.hypot(
+    tapHoleFromLeft - nearestX,
+    tapHoleFromFront - nearestY,
+  );
+  const tapHoleFits =
+    tapHoleFromLeft >= radiusMm &&
+    tapHoleFromLeft <= countertopWidth - radiusMm &&
+    tapHoleFromFront >= radiusMm &&
+    tapHoleFromFront <= countertopDepth - radiusMm &&
+    distanceToOpening > radiusMm;
+  if (tapHoleFits) {
+    pen.beginPath();
+    pen.arc(tapHoleX, tapHoleY, radiusMm / millimetersPerPixel, 0, 2 * Math.PI);
+    pen.stroke();
+    document.getElementById("openingError").textContent = "";
+    document.getElementById("tapLeft").textContent = tapHoleFromLeft;
+    document.getElementById("tapRight").textContent =
+      countertopWidth - tapHoleFromLeft;
+    document.getElementById("tapFront").textContent = tapHoleFromFront;
+    document.getElementById("tapBack").textContent =
+      countertopDepth - tapHoleFromFront;
+  } else {
+    document.getElementById("openingError").textContent =
+      "The entire tap hole must fit within the countertop.";
+  }
+
+  updateCountertopSize(
+    countertopWidth,
+    outerHeight,
+    countertopDepth,
+    offsetFromLeft,
+    offsetFromFront,
+    openingWidth,
+    openingDepth,
+    basinDepth,
+    tapHoleFromLeft,
+    tapHoleFromFront,
+    tapHoleDiameter,
+    radiusMm,
+    tapHoleFits,
+    distanceToOpening,
+  );
 
   pen.translate(0.5, 0.5);
   if (!(countertopWidth > 0 && countertopDepth > 0)) {
@@ -93,41 +147,6 @@ function drawSketch() {
     document.getElementById("openingFront").textContent = "-";
     document.getElementById("openingBack").textContent = "-";
   }
-  const radiusMm = tapHoleDiameter / 2;
-  const nearestX = Math.max(
-    offsetFromLeft,
-    Math.min(tapHoleFromLeft, offsetFromLeft + openingWidth),
-  );
-  const nearestY = Math.max(
-    offsetFromFront,
-    Math.min(tapHoleFromFront, offsetFromFront + openingDepth),
-  );
-  const distanceToOpening = Math.hypot(
-    tapHoleFromLeft - nearestX,
-    tapHoleFromFront - nearestY,
-  );
-  const tapHoleFits =
-    tapHoleFromLeft >= radiusMm &&
-    tapHoleFromLeft <= countertopWidth - radiusMm &&
-    tapHoleFromFront >= radiusMm &&
-    tapHoleFromFront <= countertopDepth - radiusMm &&
-    distanceToOpening > radiusMm;
-  if (tapHoleFits) {
-    pen.beginPath();
-    pen.arc(tapHoleX, tapHoleY, radiusMm / millimetersPerPixel, 0, 2 * Math.PI);
-    pen.stroke();
-    document.getElementById("openingError").textContent = "";
-    document.getElementById("tapLeft").textContent = tapHoleFromLeft;
-    document.getElementById("tapRight").textContent =
-      countertopWidth - tapHoleFromLeft;
-    document.getElementById("tapFront").textContent = tapHoleFromFront;
-    document.getElementById("tapBack").textContent =
-      countertopDepth - tapHoleFromFront;
-  } else {
-    document.getElementById("openingError").textContent =
-      "The entire tap hole must fit within the countertop.";
-  }
-
   drawFrontView(countertopWidth, outerHeight);
   drawDepthEdge(
     countertopWidth,
@@ -140,7 +159,7 @@ function drawSketch() {
     tapHoleFromLeft,
     tapHoleFromFront,
     tapHoleDiameter,
-    basinDepth
+    basinDepth,
   );
 }
 const example1200 = {
@@ -168,7 +187,7 @@ function applyPreset(preset) {
   openingPositionMode.value = "centered";
   openingFromFrontInput.value = "";
   outerHeightInput.value = preset.outerHeight;
-  basinDepthInput.value = preset.basinDepth
+  basinDepthInput.value = preset.basinDepth;
   drawSketch();
 }
 function getOffsetFromFront(countertopDepth, openingDepth) {
@@ -201,7 +220,7 @@ function drawDepthEdge(
   tapHoleFromLeft,
   tapHoleFromFront,
   tapHoleDiameter,
-  basinDepth
+  basinDepth,
 ) {
   const depthPx = depthMm / millimetersPerPixel;
   const shiftDepth = depthPx * 0.5;
@@ -292,6 +311,26 @@ function drawDepthEdge(
   angledPen.restore();
   angledPen.stroke();
 }
+const tileImageInput = document.querySelector("#tileImageInput");
+
+tileImageInput.addEventListener("change", async () => {
+  const file = tileImageInput.files[0];
+  if (!file) return;
+
+  const imageUrl = URL.createObjectURL(file);
+  const image = new Image();
+
+  try {
+    image.src = imageUrl;
+    await image.decode();
+
+    setTileImage(image);
+  } catch {
+    console.error("Could not load the selected tile image.");
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
+});
 
 openingWidthInput.addEventListener("input", drawSketch);
 openingDepthInput.addEventListener("input", drawSketch);
