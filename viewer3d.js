@@ -7,6 +7,12 @@ renderer.setSize(canvas.width, canvas.height, false);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf1f4f2);
+const ambientLight = new THREE.AmbientLight(0xffffff, 2.5);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 2);
+keyLight.position.set(-800, 1200, 600);
+scene.add(keyLight);
 
 const camera = new THREE.PerspectiveCamera(
   40,
@@ -20,7 +26,10 @@ camera.lookAt(0, 0, 0);
 const geometry = new THREE.BoxGeometry(1, 1, 1);
 const material = new THREE.MeshNormalMaterial();
 const countertop = new THREE.Mesh(geometry, material);
-const tileMaterial = new THREE.MeshBasicMaterial();
+const tileMaterial = new THREE.MeshStandardMaterial({
+  roughness: 0.8,
+  metalness: 0,
+});
 scene.add(countertop);
 
 const topSection = new THREE.Mesh(geometry, material);
